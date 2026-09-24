@@ -1,0 +1,65 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: coldchain-backend
+  profiles:
+    active: dev
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/coldchain?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.coldchain.**.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# JWT 配置
+jwt:
+  # HS256 密钥，长度须 >= 32 字节；生产环境务必通过环境变量注入
+  secret: coldchain-multi-category-system-2026-secret-key-0123456789
+  access-expire-ms: 1800000        # Access Token 30 分钟
+  refresh-expire-ms: 604800000     # Refresh Token 7 天（Redis 存储）
+  header: Authorization
+  prefix: "Bearer "
+
+# 业务开关
+app:
+  # dev 环境开启设备模拟采集；prod 必须关闭
+  simulator-enabled: true
+  # 登录失败锁定：5 次锁定 10 分钟
+  login-max-fail: 5
+  login-lock-minutes: 10
+
+logging:
+  level:
+    com.coldchain: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

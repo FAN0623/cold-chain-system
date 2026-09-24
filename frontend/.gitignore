@@ -1,0 +1,5 @@
+# 前端产物与依赖（提交代码前按规范删除，避免提交过大）
+node_modules/
+dist/
+*.local
+.DS_Store

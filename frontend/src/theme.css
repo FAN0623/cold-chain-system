@@ -1,0 +1,147 @@
+/* ============================================================
+   全局主题：冬日雪花风 · 冰蓝雪白相邻色
+   卡片默认融入背景，hover 时浮现
+   ============================================================ */
+:root {
+  /* 品牌：冰蓝主色 + 薄荷点缀（相邻色系） */
+  --brand-primary: #3f9fd6;
+  --brand-secondary: #6cc3d9;
+  --brand-accent: #5cc8b0;
+  --brand-gradient: linear-gradient(135deg, #4aa3d8 0%, #7bc7d8 100%);
+  --brand-soft: linear-gradient(135deg, #e9f4fb 0%, #eef8f7 100%);
+
+  /* 页面基础（雪白冰蓝） */
+  --bg-page: #f2f9fc;
+  --bg-card: #ffffff;
+  --border-soft: #dfeaf3;
+  --text-main: #27415a;
+  --text-sub: #7c94a8;
+  --text-faint: #a8bccb;
+
+  /* 阴影与圆角 */
+  --shadow-card: 0 10px 30px rgba(63, 159, 214, 0.08);
+  --shadow-hover: 0 16px 36px rgba(63, 159, 214, 0.14);
+  --radius-lg: 16px;
+  --radius-md: 12px;
+
+  /* Element Plus 主色阶（冰蓝） */
+  --el-color-primary: #3f9fd6;
+  --el-color-primary-light-3: #74b9e2;
+  --el-color-primary-light-5: #9dd0ec;
+  --el-color-primary-light-7: #c5e3f5;
+  --el-color-primary-light-8: #d9edf8;
+  --el-color-primary-light-9: #ecf7fc;
+  --el-color-primary-dark-2: #327fb0;
+  --el-color-success: #5cc8b0;
+  --el-color-success-light-3: #8bd8c7;
+  --el-color-success-light-5: #aee5da;
+  --el-color-success-light-7: #d0f1ea;
+  --el-color-success-light-8: #e0f6f1;
+  --el-color-success-light-9: #effaf7;
+  --el-color-success-dark-2: #49a08d;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text-main);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================================
+   卡片：默认融入背景（透明、无边框无阴影），hover 才浮现
+   ============================================================ */
+.el-card {
+  border-radius: var(--radius-lg) !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  transition: background 0.25s ease, border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.el-card:hover {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(223, 234, 243, 0.85) !important;
+  box-shadow: var(--shadow-card) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.el-card.is-hover-shadow:hover {
+  box-shadow: var(--shadow-hover) !important;
+}
+.el-card__header {
+  border-bottom: 1px solid transparent !important;
+  font-weight: 600;
+  color: var(--text-main);
+  transition: border-color 0.25s ease;
+}
+.el-card:hover .el-card__header {
+  border-bottom-color: var(--border-soft) !important;
+}
+
+/* 表格容器更透气 */
+.el-table {
+  --el-table-border-color: var(--border-soft);
+  --el-table-header-bg-color: rgba(236, 247, 252, 0.7);
+  --el-table-header-text-color: var(--text-sub);
+  --el-table-row-hover-bg-color: rgba(217, 237, 248, 0.45);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+/* 按钮圆角 */
+.el-button {
+  border-radius: 8px;
+}
+
+/* 输入框圆角 */
+.el-input__wrapper,
+.el-select__wrapper {
+  border-radius: 8px !important;
+}
+
+/* 弹窗更圆 */
+.el-dialog {
+  border-radius: var(--radius-lg) !important;
+}
+
+/* 细滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #cfe2ef;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a9c9dd;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 页面切换过渡 */
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
