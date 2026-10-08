@@ -101,10 +101,13 @@ public class WarningService {
                 .eq(WarningRule::getDeviceId, device.getId())
                 .eq(WarningRule::getStatus, 1));
         if (rule == null) {
+            // 品类级默认规则可能配置多条（如不同温区场景），取优先级最高（id 最小）的一条
             rule = warningRuleMapper.selectOne(new LambdaQueryWrapper<WarningRule>()
                     .eq(WarningRule::getCategoryCode, device.getCategoryCode())
                     .isNull(WarningRule::getDeviceId)
-                    .eq(WarningRule::getStatus, 1));
+                    .eq(WarningRule::getStatus, 1)
+                    .orderByAsc(WarningRule::getId)
+                    .last("LIMIT 1"));
         }
         if (rule != null) {
             ruleId = rule.getId();
