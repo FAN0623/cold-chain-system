@@ -3,8 +3,7 @@
     <div class="toolbar">
       <el-input v-model="query.username" placeholder="用户名" clearable style="width: 200px" @keyup.enter="load" />
       <el-select v-model="query.status" placeholder="状态" clearable style="width: 120px">
-        <el-option label="启用" :value="1" />
-        <el-option label="停用" :value="0" />
+        <el-option v-for="d in dict.getOptions('sys_normal_disable')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-button type="primary" @click="load">查询</el-button>
       <el-button v-permission="'system:user:add'" type="primary" plain @click="openForm()">新增用户</el-button>
@@ -111,6 +110,10 @@ import {
   pageUsers, createUser, updateUser, deleteUser, changeUserStatus,
   resetPassword, assignRoles, getUserRoleIds, listAllRoles
 } from '@/api/system'
+import { useDictStore } from '@/stores/dict'
+
+const dict = useDictStore()
+dict.load('sys_normal_disable')
 
 const loading = ref(false)
 const saving = ref(false)

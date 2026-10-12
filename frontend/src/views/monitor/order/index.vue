@@ -13,11 +13,7 @@
     <el-card shadow="never" class="toolbar">
       <el-input v-model="query.keyword" placeholder="运单号 / 货品" clearable style="width: 200px" @keyup.enter="load(1)" />
       <el-select v-model="query.status" placeholder="状态" clearable style="width: 130px">
-        <el-option label="待调度" :value="0" />
-        <el-option label="待发运" :value="1" />
-        <el-option label="运输中" :value="2" />
-        <el-option label="已完成" :value="3" />
-        <el-option label="异常" :value="4" />
+        <el-option v-for="d in dict.getOptions('order_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-switch v-if="isDriver" v-model="query.driverOnly" active-text="仅看我的运单" />
       <el-button type="primary" plain @click="load(1)">查询</el-button>
@@ -42,7 +38,7 @@
         </el-table-column>
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
-            <el-tag size="small" :type="statusType(row.status)" effect="light">{{ statusText(row.status) }}</el-tag>
+            <el-tag size="small" :type="statusType(row.status)" effect="light">{{ dict.getLabel('order_status', row.status) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="250" fixed="right">
@@ -157,6 +153,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 import {
   pageOrders, createOrder, updateOrder, deleteOrder,
   dispatchOrder, startOrder, completeOrder, abnormalOrder, getOrderTrack
@@ -168,6 +165,8 @@ const categoryCode = route.meta.categoryCode
 const perm = (p) => userStore.perms.includes(p)
 // 司机角色：仅本人运单 + 发运/完成操作
 const isDriver = userStore.roles.includes('DRIVER')
+const dict = useDictStore()
+dict.load('order_status')
 
 const loading = ref(false)
 const saving = ref(false)
@@ -196,7 +195,6 @@ let chart = null
 
 const current = ref(null)
 
-const statusText = (s) => ({ 0: '待调度', 1: '待发运', 2: '运输中', 3: '已完成', 4: '异常' }[s] || s)
 const statusType = (s) => ({ 0: 'info', 1: 'warning', 2: 'primary', 3: 'success', 4: 'danger' }[s] || 'info')
 
 async function load(page) {

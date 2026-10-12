@@ -26,6 +26,24 @@ spring:
           max-active: 16
           max-idle: 8
           min-idle: 2
+  # 邮件（超温告警提醒）：账号密码支持环境变量覆盖，生产请勿明文提交授权码
+  mail:
+    host: smtp.qq.com
+    port: 465
+    username: ${MAIL_USERNAME:2983991720@qq.com}
+    password: ${MAIL_PASSWORD:REMOVED-SECRET}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          socketFactory:
+            class: javax.net.ssl.SSLSocketFactory
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
 
 mybatis-plus:
   mapper-locations: classpath*:mapper/**/*.xml
@@ -57,6 +75,12 @@ app:
   # 登录失败锁定：5 次锁定 10 分钟
   login-max-fail: 5
   login-lock-minutes: 10
+  # 超温邮件提醒：持续超温 >= 5 分钟（300s）发送，支持多个收件人（逗号分隔）
+  mail:
+    warning-to: ${MAIL_WARNING_TO:2983991720@qq.com}
+    warning-threshold-sec: 300
+    # 单轮扫描最多发送条数，防止历史堆积轰炸
+    max-send-per-round: 50
 
 logging:
   level:

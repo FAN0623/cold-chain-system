@@ -18,3 +18,9 @@ frontend/target/
 # ===== 系统 =====
 .DS_Store
 Thumbs.db
+
+# ===== 文档生成中间产物（不入库）=====
+docs/word_build/
+docs/design_doc/
+docs/模板-设计文档.docx
+docs/template_design.docx

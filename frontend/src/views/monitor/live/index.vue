@@ -35,10 +35,10 @@
             <span class="dev-icon">❄</span>
             <div>
               <div class="dev-title">{{ d.deviceName }}</div>
-              <div class="dev-code">{{ d.deviceCode }} · {{ typeText(d.deviceType) }}</div>
+              <div class="dev-code">{{ d.deviceCode }} · {{ dict.getLabel('device_type', d.deviceType) }}</div>
             </div>
           </div>
-          <el-tag size="small" :type="statusType(d.status)" effect="plain">{{ statusText(d.status) }}</el-tag>
+          <el-tag size="small" :type="statusType(d.status)" effect="plain">{{ dict.getLabel('device_status', d.status) }}</el-tag>
         </div>
 
         <div class="temp-main">
@@ -67,9 +67,12 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getLiveList } from '@/api/base'
 import { getAccessToken } from '@/api/request'
+import { useDictStore } from '@/stores/dict'
 
 const route = useRoute()
 const categoryCode = route.meta.categoryCode
+const dict = useDictStore()
+dict.load(['device_type', 'device_status'])
 
 const devices = ref([])
 const loading = ref(false)
@@ -84,8 +87,6 @@ const stat = computed(() => {
   return { normal, over, offline }
 })
 
-const typeText = (t) => ({ VEHICLE: '冷藏车', COLD_STORAGE: '冷库', REFRIGERATOR: '冷藏柜' }[t] || t)
-const statusText = (s) => ({ 1: '启用', 0: '停用', 2: '维修' }[s] || s)
 const statusType = (s) => ({ 1: 'success', 0: 'info', 2: 'warning' }[s] || 'info')
 const tempText = (s) => ({ 1: '正常', 0: '超温', 2: '离线' }[s] ?? '—')
 const tempType = (s) => ({ 1: 'success', 0: 'danger', 2: 'info' }[s] ?? 'info')
@@ -169,7 +170,9 @@ onBeforeUnmount(() => {
 @keyframes pulse { 50% { opacity: 0.45; } }
 .sum-label { color: var(--text-sub); font-size: 12px; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
 .dev-card { border-radius: 14px; transition: transform 0.25s ease; }
 .dev-card:hover { transform: translateY(-3px); }
 .dev-card.is-over { animation: overGlow 1.6s ease-in-out infinite; }

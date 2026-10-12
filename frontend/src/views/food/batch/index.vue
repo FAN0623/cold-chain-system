@@ -13,10 +13,7 @@
     <el-card shadow="never" class="toolbar">
       <el-input v-model="query.keyword" placeholder="批次号 / 食品名称" clearable style="width: 220px" @keyup.enter="load(1)" />
       <el-select v-model="query.status" placeholder="状态" clearable style="width: 120px">
-        <el-option label="待流通" :value="0" />
-        <el-option label="流通中" :value="1" />
-        <el-option label="已售罄" :value="2" />
-        <el-option label="已下架" :value="3" />
+        <el-option v-for="d in dict.getOptions('food_batch_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-button type="primary" plain @click="load(1)">查询</el-button>
     </el-card>
@@ -38,7 +35,7 @@
         </el-table-column>
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
-            <el-tag size="small" :type="statusType(row.status)" effect="light">{{ statusText(row.status) }}</el-tag>
+            <el-tag size="small" :type="statusType(row.status)" effect="light">{{ dict.getLabel('food_batch_status', row.status) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="210" fixed="right">
@@ -89,10 +86,7 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="form.status" style="width: 100%">
-            <el-option label="待流通" :value="0" />
-            <el-option label="流通中" :value="1" />
-            <el-option label="已售罄" :value="2" />
-            <el-option label="已下架" :value="3" />
+            <el-option v-for="d in dict.getOptions('food_batch_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
           </el-select>
         </el-form-item>
         <el-form-item label="备注">
@@ -133,9 +127,12 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { pageFoodBatches, createFoodBatch, updateFoodBatch, deleteFoodBatch, traceFoodChain, pageOrigins } from '@/api/food'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 
 const userStore = useUserStore()
 const perm = (p) => userStore.perms.includes(p)
+const dict = useDictStore()
+dict.load('food_batch_status')
 
 const loading = ref(false)
 const saving = ref(false)
@@ -156,7 +153,6 @@ const rules = {
 const traceVisible = ref(false)
 const traceData = ref(null)
 
-const statusText = (s) => ({ 0: '待流通', 1: '流通中', 2: '已售罄', 3: '已下架' }[s] ?? s)
 const statusType = (s) => ({ 0: 'info', 1: 'success', 2: 'warning', 3: 'danger' }[s] ?? 'info')
 const typeText = (t) => ({ ORIGIN: '产地', COLD_STORAGE: '冷库', TRANSIT: '中转', TERMINAL: '终端' }[t] || t)
 

@@ -21,10 +21,7 @@
       <el-input v-model="query.batchNo" placeholder="批号" clearable style="width: 160px" @keyup.enter="load(1)" />
       <el-input v-model="query.keyword" placeholder="追溯码" clearable style="width: 200px" @keyup.enter="load(1)" />
       <el-select v-model="query.status" placeholder="状态" clearable style="width: 120px">
-        <el-option label="未激活" :value="0" />
-        <el-option label="流通中" :value="1" />
-        <el-option label="已核销" :value="2" />
-        <el-option label="异常" :value="3" />
+        <el-option v-for="d in dict.getOptions('trace_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-button type="primary" plain @click="load(1)">查询</el-button>
     </el-card>
@@ -36,7 +33,7 @@
         <el-table-column prop="batchNo" label="批号" width="140" />
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
-            <el-tag size="small" :type="statusType(row.status)" effect="light">{{ statusText(row.status) }}</el-tag>
+            <el-tag size="small" :type="statusType(row.status)" effect="light">{{ dict.getLabel('trace_status', row.status) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="scanCount" label="扫码次数" width="90" />
@@ -94,7 +91,7 @@
         </div>
         <div class="result-row">
           <span class="k">追溯码状态</span>
-          <el-tag size="small" :type="statusType(scanResult.codeStatus)" effect="light">{{ statusText(scanResult.codeStatus) }}</el-tag>
+          <el-tag size="small" :type="statusType(scanResult.codeStatus)" effect="light">{{ dict.getLabel('trace_status', scanResult.codeStatus) }}</el-tag>
         </div>
       </div>
     </el-dialog>
@@ -107,6 +104,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Search } from '@element-plus/icons-vue'
 import { pageTraceCodes, generateTraceCodes, consumeTraceCode, scanTraceCode, pageDrugBatches } from '@/api/drug'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 
 const userStore = useUserStore()
 const perm = (p) => userStore.perms.includes(p)
@@ -128,8 +126,9 @@ const scanCode = ref('')
 const scanning = ref(false)
 const scanResult = ref(null)
 
-const statusText = (s) => ({ 0: '未激活', 1: '流通中', 2: '已核销', 3: '异常' }[s] ?? s)
 const statusType = (s) => ({ 0: 'info', 1: 'success', 2: 'warning', 3: 'danger' }[s] ?? 'info')
+const dict = useDictStore()
+dict.load('trace_status')
 const fmt = (v) => (v == null ? '—' : Number(v).toFixed(1))
 const expireType = (s) => ({ 1: 'success', 0: 'warning', '-1': 'danger' }[s] ?? 'info')
 const expireText = (s) => ({ 1: '正常', 0: '临期', '-1': '已过期' }[s] ?? '—')

@@ -41,11 +41,7 @@
     <el-card shadow="never" class="toolbar">
       <el-input v-model="query.keyword" placeholder="批号 / 药品名称" clearable style="width: 220px" @keyup.enter="load(1)" />
       <el-select v-model="query.status" placeholder="状态" clearable style="width: 130px">
-        <el-option label="在库" :value="0" />
-        <el-option label="已发货" :value="1" />
-        <el-option label="已售罄" :value="2" />
-        <el-option label="已过期" :value="3" />
-        <el-option label="已销毁" :value="4" />
+        <el-option v-for="d in dict.getOptions('drug_batch_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-button type="primary" plain @click="load(1)">查询</el-button>
     </el-card>
@@ -74,7 +70,7 @@
         <el-table-column prop="storageLocation" label="存放位置" min-width="120" show-overflow-tooltip />
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
-            <el-tag size="small" :type="statusType(row.status)" effect="light">{{ statusText(row.status) }}</el-tag>
+            <el-tag size="small" :type="statusType(row.status)" effect="light">{{ dict.getLabel('drug_batch_status', row.status) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="180" fixed="right">
@@ -130,11 +126,7 @@
         </el-form-item>
         <el-form-item label="状态">
           <el-select v-model="form.status" style="width: 100%">
-            <el-option label="在库" :value="0" />
-            <el-option label="已发货" :value="1" />
-            <el-option label="已售罄" :value="2" />
-            <el-option label="已过期" :value="3" />
-            <el-option label="已销毁" :value="4" />
+            <el-option v-for="d in dict.getOptions('drug_batch_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
           </el-select>
         </el-form-item>
         <el-form-item label="备注">
@@ -175,6 +167,7 @@ import {
   getBatchTempSummary, generateTraceCodes
 } from '@/api/drug'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 
 const route = useRoute()
 const userStore = useUserStore()
@@ -187,6 +180,8 @@ const rows = ref([])
 const total = ref(0)
 const summary = reactive({})
 const query = reactive({ current: 1, size: 10, keyword: '', status: null })
+const dict = useDictStore()
+dict.load('drug_batch_status')
 
 const formVisible = ref(false)
 const formRef = ref()
@@ -205,7 +200,6 @@ const generating = ref(false)
 
 const fmt = (v) => (v == null ? '—' : Number(v).toFixed(1))
 const fmtDate = (d) => d || '—'
-const statusText = (s) => ({ 0: '在库', 1: '已发货', 2: '已售罄', 3: '已过期', 4: '已销毁' }[s] ?? s)
 const statusType = (s) => ({ 0: 'primary', 1: 'warning', 2: 'success', 3: 'danger', 4: 'info' }[s] ?? 'info')
 
 // 效期状态：正常 / 临期(90天内) / 已过期

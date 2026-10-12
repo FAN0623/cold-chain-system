@@ -15,14 +15,10 @@
     <el-card shadow="never" class="toolbar">
       <el-input v-model="query.keyword" placeholder="报告编号 / 验证范围" clearable style="width: 220px" @keyup.enter="load(1)" />
       <el-select v-model="query.reportType" placeholder="验证类型" clearable style="width: 150px">
-        <el-option label="温度验证" value="TEMPERATURE" />
-        <el-option label="设备验证" value="DEVICE" />
-        <el-option label="运输验证" value="TRANSPORT" />
+        <el-option v-for="d in dict.getOptions('validation_type')" :key="d.dictValue" :label="d.dictLabel" :value="d.dictValue" />
       </el-select>
       <el-select v-model="query.auditStatus" placeholder="审批状态" clearable style="width: 130px">
-        <el-option label="待审批" :value="0" />
-        <el-option label="已批准" :value="1" />
-        <el-option label="已驳回" :value="2" />
+        <el-option v-for="d in dict.getOptions('validation_audit_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-button type="primary" plain @click="load(1)">查询</el-button>
     </el-card>
@@ -32,17 +28,17 @@
       <el-table :data="rows" stripe>
         <el-table-column prop="reportNo" label="报告编号" min-width="150" />
         <el-table-column label="验证类型" width="110">
-          <template #default="{ row }">{{ typeText(row.reportType) }}</template>
+          <template #default="{ row }">{{ dict.getLabel('validation_type', row.reportType) }}</template>
         </el-table-column>
         <el-table-column prop="scopeDesc" label="验证范围" min-width="200" show-overflow-tooltip />
         <el-table-column label="验证结论" width="110">
           <template #default="{ row }">
-            <el-tag size="small" :type="conclusionType(row.conclusion)" effect="light">{{ conclusionText(row.conclusion) }}</el-tag>
+            <el-tag size="small" :type="conclusionType(row.conclusion)" effect="light">{{ dict.getLabel('validation_conclusion', row.conclusion) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="审批状态" width="110">
           <template #default="{ row }">
-            <el-tag size="small" :type="auditType(row.auditStatus)" effect="light">{{ auditText(row.auditStatus) }}</el-tag>
+            <el-tag size="small" :type="auditType(row.auditStatus)" effect="light">{{ dict.getLabel('validation_audit_status', row.auditStatus) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="approver" label="审批人" width="100">
@@ -72,9 +68,7 @@
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="验证类型" prop="reportType">
           <el-select v-model="form.reportType" style="width: 100%">
-            <el-option label="温度验证" value="TEMPERATURE" />
-            <el-option label="设备验证" value="DEVICE" />
-            <el-option label="运输验证" value="TRANSPORT" />
+            <el-option v-for="d in dict.getOptions('validation_type')" :key="d.dictValue" :label="d.dictLabel" :value="d.dictValue" />
           </el-select>
         </el-form-item>
         <el-form-item label="关联批次">
@@ -108,6 +102,7 @@ import {
   pageValidationReports, createValidationReport, approveValidationReport, deleteValidationReport, pageDrugBatches
 } from '@/api/drug'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 
 const userStore = useUserStore()
 const perm = (p) => userStore.perms.includes(p)
@@ -124,11 +119,10 @@ const formRef = ref()
 const form = reactive({ reportType: 'TEMPERATURE', batchId: null, scopeDesc: '', content: '', remark: '' })
 const rules = { scopeDesc: [{ required: true, message: '验证范围必填', trigger: 'blur' }] }
 
-const typeText = (t) => ({ TEMPERATURE: '温度验证', DEVICE: '设备验证', TRANSPORT: '运输验证' }[t] || t)
-const conclusionText = (c) => ({ PENDING: '待定', QUALIFIED: '合格', UNQUALIFIED: '不合格' }[c] ?? c)
 const conclusionType = (c) => ({ PENDING: 'info', QUALIFIED: 'success', UNQUALIFIED: 'danger' }[c] ?? 'info')
-const auditText = (s) => ({ 0: '待审批', 1: '已批准', 2: '已驳回' }[s] ?? s)
 const auditType = (s) => ({ 0: 'warning', 1: 'success', 2: 'danger' }[s] ?? 'info')
+const dict = useDictStore()
+dict.load(['validation_type', 'validation_audit_status', 'validation_conclusion'])
 
 async function load(page) {
   query.current = page

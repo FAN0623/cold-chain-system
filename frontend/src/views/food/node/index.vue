@@ -13,8 +13,7 @@
     <el-card shadow="never" class="toolbar">
       <el-input v-model="query.keyword" placeholder="节点名称 / 编码" clearable style="width: 220px" @keyup.enter="load(1)" />
       <el-select v-model="query.status" placeholder="状态" clearable style="width: 120px">
-        <el-option label="启用" :value="1" />
-        <el-option label="停用" :value="0" />
+        <el-option v-for="d in dict.getOptions('sys_normal_disable')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-button type="primary" plain @click="load(1)">查询</el-button>
     </el-card>
@@ -26,7 +25,7 @@
         <el-table-column prop="nodeName" label="节点名称" min-width="150" />
         <el-table-column label="类型" width="110">
           <template #default="{ row }">
-            <el-tag size="small" :type="typeTag(row.nodeType)" effect="plain">{{ typeText(row.nodeType) }}</el-tag>
+            <el-tag size="small" :type="typeTag(row.nodeType)" effect="plain">{{ dict.getLabel('node_type', row.nodeType) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="address" label="地址" min-width="170" show-overflow-tooltip />
@@ -60,10 +59,7 @@
         </el-form-item>
         <el-form-item label="节点类型">
           <el-select v-model="form.nodeType" style="width: 100%">
-            <el-option label="产地" value="ORIGIN" />
-            <el-option label="冷库" value="COLD_STORAGE" />
-            <el-option label="中转" value="TRANSIT" />
-            <el-option label="终端" value="TERMINAL" />
+            <el-option v-for="d in dict.getOptions('node_type')" :key="d.dictValue" :label="d.dictLabel" :value="d.dictValue" />
           </el-select>
         </el-form-item>
         <el-form-item label="地址">
@@ -93,9 +89,12 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { pageNodes, createNode, updateNode, deleteNode } from '@/api/food'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 
 const userStore = useUserStore()
 const perm = (p) => userStore.perms.includes(p)
+const dict = useDictStore()
+dict.load(['sys_normal_disable', 'node_type'])
 
 const loading = ref(false)
 const saving = ref(false)
@@ -112,7 +111,6 @@ const rules = {
   nodeName: [{ required: true, message: '节点名称必填', trigger: 'blur' }]
 }
 
-const typeText = (t) => ({ ORIGIN: '产地', COLD_STORAGE: '冷库', TRANSIT: '中转', TERMINAL: '终端' }[t] || t)
 const typeTag = (t) => ({ ORIGIN: 'success', COLD_STORAGE: 'primary', TRANSIT: 'warning', TERMINAL: 'info' }[t] || 'info')
 
 async function load(page) {

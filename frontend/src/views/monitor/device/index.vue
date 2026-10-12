@@ -15,9 +15,7 @@
     <el-card shadow="never" class="toolbar">
       <el-input v-model="query.keyword" placeholder="设备编号 / 名称" clearable style="width: 220px" @keyup.enter="load(1)" />
       <el-select v-model="query.status" placeholder="状态" clearable style="width: 130px">
-        <el-option label="启用" :value="1" />
-        <el-option label="停用" :value="0" />
-        <el-option label="维修" :value="2" />
+        <el-option v-for="d in dict.getOptions('device_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-button type="primary" plain @click="load(1)">查询</el-button>
     </el-card>
@@ -28,7 +26,7 @@
         <el-table-column prop="deviceCode" label="设备编号" min-width="130" />
         <el-table-column prop="deviceName" label="设备名称" min-width="140" />
         <el-table-column prop="deviceType" label="类型" width="100">
-          <template #default="{ row }">{{ typeText(row.deviceType) }}</template>
+          <template #default="{ row }">{{ dict.getLabel('device_type', row.deviceType) }}</template>
         </el-table-column>
         <el-table-column label="温区" width="150">
           <template #default="{ row }">
@@ -47,7 +45,7 @@
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
             <el-tag size="small" :type="statusType(row.status)" effect="light">
-              {{ statusText(row.status) }}
+              {{ dict.getLabel('device_status', row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -77,9 +75,7 @@
         </el-form-item>
         <el-form-item label="设备类型" prop="deviceType">
           <el-select v-model="form.deviceType" style="width: 100%">
-            <el-option label="冷藏车" value="VEHICLE" />
-            <el-option label="冷藏库" value="COLD_STORAGE" />
-            <el-option label="冷藏柜" value="REFRIGERATOR" />
+            <el-option v-for="d in dict.getOptions('device_type')" :key="d.dictValue" :label="d.dictLabel" :value="d.dictValue" />
           </el-select>
         </el-form-item>
         <el-form-item label="温区下限(℃)">
@@ -116,11 +112,14 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { pageDevices, createDevice, updateDevice, deleteDevice, changeDeviceStatus } from '@/api/base'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 
 const route = useRoute()
 const userStore = useUserStore()
 const categoryCode = route.meta.categoryCode
 const perm = (p) => userStore.perms.includes(p)
+const dict = useDictStore()
+dict.load(['device_status', 'device_type'])
 
 const loading = ref(false)
 const saving = ref(false)
@@ -138,8 +137,6 @@ const rules = {
 }
 
 const fmt = (v) => (v == null ? '—' : v)
-const typeText = (t) => ({ VEHICLE: '冷藏车', COLD_STORAGE: '冷库', REFRIGERATOR: '冷藏柜' }[t] || t)
-const statusText = (s) => ({ 1: '启用', 0: '停用', 2: '维修' }[s] || s)
 const statusType = (s) => ({ 1: 'success', 0: 'info', 2: 'warning' }[s] || 'info')
 
 async function load(page) {

@@ -14,14 +14,10 @@
     <!-- 筛选 -->
     <el-card shadow="never" class="toolbar">
       <el-select v-model="query.status" placeholder="状态" clearable style="width: 130px">
-        <el-option label="待评估" :value="0" />
-        <el-option label="已评估" :value="1" />
-        <el-option label="已关闭" :value="2" />
+        <el-option v-for="d in dict.getOptions('deviation_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-select v-model="query.level" placeholder="严重程度" clearable style="width: 130px">
-        <el-option label="轻微" value="MINOR" />
-        <el-option label="严重" value="MAJOR" />
-        <el-option label="重大" value="CRITICAL" />
+        <el-option v-for="d in dict.getOptions('deviation_level')" :key="d.dictValue" :label="d.dictLabel" :value="d.dictValue" />
       </el-select>
       <el-button type="primary" plain @click="load(1)">查询</el-button>
     </el-card>
@@ -41,12 +37,12 @@
         <el-table-column prop="durationMin" label="持续(分钟)" width="100" />
         <el-table-column label="严重程度" width="110">
           <template #default="{ row }">
-            <el-tag size="small" :type="levelType(row.level)" effect="light">{{ levelText(row.level) }}</el-tag>
+            <el-tag size="small" :type="levelType(row.level)" effect="light">{{ dict.getLabel('deviation_level', row.level) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="状态" width="100">
           <template #default="{ row }">
-            <el-tag size="small" :type="statusType(row.status)" effect="light">{{ statusText(row.status) }}</el-tag>
+            <el-tag size="small" :type="statusType(row.status)" effect="light">{{ dict.getLabel('deviation_status', row.status) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="measure" label="纠正措施" min-width="180" show-overflow-tooltip>
@@ -82,9 +78,7 @@
         </el-form-item>
         <el-form-item label="严重程度">
           <el-select v-model="form.level" style="width: 100%">
-            <el-option label="轻微" value="MINOR" />
-            <el-option label="严重" value="MAJOR" />
-            <el-option label="重大" value="CRITICAL" />
+            <el-option v-for="d in dict.getOptions('deviation_level')" :key="d.dictValue" :label="d.dictLabel" :value="d.dictValue" />
           </el-select>
         </el-form-item>
         <el-form-item label="备注">
@@ -101,7 +95,7 @@
     <el-dialog v-model="evaluateVisible" title="偏差影响评估" width="520px" destroy-on-close>
       <el-form label-width="104px">
         <el-form-item label="偏差记录">
-          <span>{{ evaluateRow?.happenTime }} · {{ levelText(evaluateRow?.level) }}</span>
+          <span>{{ evaluateRow?.happenTime }} · {{ dict.getLabel('deviation_level', evaluateRow?.level) }}</span>
         </el-form-item>
         <el-form-item label="纠正措施">
           <el-input v-model="evaluateMeasure" type="textarea" :rows="3" placeholder="评估结论与纠正/预防措施" />
@@ -124,9 +118,12 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { pageDeviations, createDeviation, evaluateDeviation, closeDeviation } from '@/api/drug'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 
 const userStore = useUserStore()
 const perm = (p) => userStore.perms.includes(p)
+const dict = useDictStore()
+dict.load(['deviation_status', 'deviation_level'])
 
 const loading = ref(false)
 const saving = ref(false)
@@ -146,9 +143,7 @@ const evaluateMeasure = ref('')
 const evaluateRemark = ref('')
 
 const fmt = (v) => (v == null ? '—' : Number(v).toFixed(1))
-const levelText = (l) => ({ MINOR: '轻微', MAJOR: '严重', CRITICAL: '重大' }[l] ?? l)
 const levelType = (l) => ({ MINOR: 'info', MAJOR: 'warning', CRITICAL: 'danger' }[l] ?? 'info')
-const statusText = (s) => ({ 0: '待评估', 1: '已评估', 2: '已关闭' }[s] ?? s)
 const statusType = (s) => ({ 0: 'warning', 1: 'primary', 2: 'success' }[s] ?? 'info')
 
 async function load(page) {

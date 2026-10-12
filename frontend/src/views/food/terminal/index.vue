@@ -13,9 +13,7 @@
     <el-card shadow="never" class="toolbar">
       <el-input v-model="query.keyword" placeholder="终端名称 / 编码" clearable style="width: 220px" @keyup.enter="load(1)" />
       <el-select v-model="query.auditStatus" placeholder="接入状态" clearable style="width: 140px">
-        <el-option label="待接入" :value="0" />
-        <el-option label="已接入" :value="1" />
-        <el-option label="已驳回" :value="2" />
+        <el-option v-for="d in dict.getOptions('terminal_audit_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-button type="primary" plain @click="load(1)">查询</el-button>
     </el-card>
@@ -28,13 +26,13 @@
         <el-table-column prop="contact" label="联系人" width="100" />
         <el-table-column label="接入状态" width="110">
           <template #default="{ row }">
-            <el-tag size="small" :type="auditType(row.auditStatus)" effect="light">{{ auditText(row.auditStatus) }}</el-tag>
+            <el-tag size="small" :type="auditType(row.auditStatus)" effect="light">{{ dict.getLabel('terminal_audit_status', row.auditStatus) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="启用状态" width="90">
           <template #default="{ row }">
             <el-tag size="small" :type="row.status === 1 ? 'success' : 'info'" effect="plain">
-              {{ row.status === 1 ? '启用' : '停用' }}
+              {{ dict.getLabel('sys_normal_disable', row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -87,9 +85,12 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { pageTerminals, createTerminal, updateTerminal, auditTerminal, deleteTerminal } from '@/api/food'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 
 const userStore = useUserStore()
 const perm = (p) => userStore.perms.includes(p)
+const dict = useDictStore()
+dict.load(['terminal_audit_status', 'sys_normal_disable'])
 
 const loading = ref(false)
 const saving = ref(false)
@@ -105,7 +106,6 @@ const rules = {
   terminalName: [{ required: true, message: '终端名称必填', trigger: 'blur' }]
 }
 
-const auditText = (s) => ({ 0: '待接入', 1: '已接入', 2: '已驳回' }[s] ?? s)
 const auditType = (s) => ({ 0: 'warning', 1: 'success', 2: 'danger' }[s] ?? 'info')
 
 async function load(page) {

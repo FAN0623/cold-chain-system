@@ -15,14 +15,10 @@
     <el-card shadow="never" class="toolbar">
       <el-input v-model="query.batchNo" placeholder="批号" clearable style="width: 180px" @keyup.enter="load(1)" />
       <el-select v-model="query.checkType" placeholder="检查环节" clearable style="width: 130px">
-        <el-option label="入库检查" value="STORAGE" />
-        <el-option label="出库检查" value="OUT" />
-        <el-option label="运输检查" value="TRANSPORT" />
+        <el-option v-for="d in dict.getOptions('check_type')" :key="d.dictValue" :label="d.dictLabel" :value="d.dictValue" />
       </el-select>
       <el-select v-model="query.result" placeholder="结果" clearable style="width: 130px">
-        <el-option label="待确认" :value="0" />
-        <el-option label="合规" :value="1" />
-        <el-option label="不合规" :value="2" />
+        <el-option v-for="d in dict.getOptions('compliance_result')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-button type="primary" plain @click="load(1)">查询</el-button>
     </el-card>
@@ -32,7 +28,7 @@
       <el-table :data="rows" stripe>
         <el-table-column prop="batchNo" label="批号" min-width="130" />
         <el-table-column label="检查环节" width="110">
-          <template #default="{ row }">{{ typeText(row.checkType) }}</template>
+          <template #default="{ row }">{{ dict.getLabel('check_type', row.checkType) }}</template>
         </el-table-column>
         <el-table-column label="温控自动判定" width="130">
           <template #default="{ row }">
@@ -43,7 +39,7 @@
         </el-table-column>
         <el-table-column label="人工确认" width="110">
           <template #default="{ row }">
-            <el-tag size="small" :type="resultType(row.result)" effect="light">{{ resultText(row.result) }}</el-tag>
+            <el-tag size="small" :type="resultType(row.result)" effect="light">{{ dict.getLabel('compliance_result', row.result) }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="items" label="检查项" min-width="200" show-overflow-tooltip />
@@ -71,9 +67,7 @@
         </el-form-item>
         <el-form-item label="检查环节">
           <el-select v-model="form.checkType" style="width: 100%">
-            <el-option label="入库检查" value="STORAGE" />
-            <el-option label="出库检查" value="OUT" />
-            <el-option label="运输检查" value="TRANSPORT" />
+            <el-option v-for="d in dict.getOptions('check_type')" :key="d.dictValue" :label="d.dictLabel" :value="d.dictValue" />
           </el-select>
         </el-form-item>
         <el-form-item label="检查项">
@@ -127,6 +121,7 @@ import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { pageComplianceChecks, createComplianceCheck, confirmComplianceCheck, pageDrugBatches } from '@/api/drug'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 
 const userStore = useUserStore()
 const perm = (p) => userStore.perms.includes(p)
@@ -148,9 +143,9 @@ const confirmRow = ref(null)
 const confirmResult = ref(1)
 const confirmRemark = ref('')
 
-const typeText = (t) => ({ STORAGE: '入库检查', OUT: '出库检查', TRANSPORT: '运输检查' }[t] || t)
-const resultText = (r) => ({ 0: '待确认', 1: '合规', 2: '不合规' }[r] ?? '—')
 const resultType = (r) => ({ 0: 'info', 1: 'success', 2: 'danger' }[r] ?? 'info')
+const dict = useDictStore()
+dict.load(['check_type', 'compliance_result'])
 
 async function load(page) {
   query.current = page

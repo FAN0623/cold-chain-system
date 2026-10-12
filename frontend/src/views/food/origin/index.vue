@@ -13,8 +13,7 @@
     <el-card shadow="never" class="toolbar">
       <el-input v-model="query.keyword" placeholder="产地名称 / 编码" clearable style="width: 220px" @keyup.enter="load(1)" />
       <el-select v-model="query.status" placeholder="状态" clearable style="width: 120px">
-        <el-option label="启用" :value="1" />
-        <el-option label="停用" :value="0" />
+        <el-option v-for="d in dict.getOptions('sys_normal_disable')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
       </el-select>
       <el-button type="primary" plain @click="load(1)">查询</el-button>
     </el-card>
@@ -31,7 +30,7 @@
         <el-table-column label="状态" width="90">
           <template #default="{ row }">
             <el-tag size="small" :type="row.status === 1 ? 'success' : 'danger'" effect="light">
-              {{ row.status === 1 ? '启用' : '停用' }}
+              {{ dict.getLabel('sys_normal_disable', row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -89,9 +88,12 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { pageOrigins, createOrigin, updateOrigin, deleteOrigin } from '@/api/food'
 import { useUserStore } from '@/stores/user'
+import { useDictStore } from '@/stores/dict'
 
 const userStore = useUserStore()
 const perm = (p) => userStore.perms.includes(p)
+const dict = useDictStore()
+dict.load('sys_normal_disable')
 
 const loading = ref(false)
 const saving = ref(false)

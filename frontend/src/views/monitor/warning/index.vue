@@ -17,10 +17,7 @@
     <template v-if="tab === 'list'">
       <el-card shadow="never" class="toolbar">
         <el-select v-model="query.status" placeholder="处置状态" clearable style="width: 140px">
-          <el-option label="待处置" :value="0" />
-          <el-option label="已升级" :value="1" />
-          <el-option label="已关闭" :value="2" />
-          <el-option label="误报" :value="3" />
+          <el-option v-for="d in dict.getOptions('warning_status')" :key="d.dictValue" :label="d.dictLabel" :value="Number(d.dictValue)" />
         </el-select>
         <el-button type="primary" plain @click="load(1)">查询</el-button>
         <span class="toolbar-tip">预警由引擎自动生成，平均每 20s 判定一轮</span>
@@ -36,7 +33,7 @@
           </el-table-column>
           <el-table-column label="等级" width="90">
             <template #default="{ row }">
-              <el-tag size="small" :type="levelType(row.level)" effect="dark">{{ row.level }}</el-tag>
+              <el-tag size="small" :type="levelType(row.level)" effect="dark">{{ dict.getLabel('warning_level', row.level) }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="持续时长" width="110">
@@ -48,7 +45,7 @@
           <el-table-column label="状态" width="90">
             <template #default="{ row }">
               <el-tag size="small" :type="warnStatusType(row.status)" effect="light">
-                {{ warnStatusText(row.status) }}
+                {{ dict.getLabel('warning_status', row.status) }}
               </el-tag>
             </template>
           </el-table-column>
@@ -118,7 +115,7 @@
           <el-table-column prop="durationSec" label="持续阈值(s)" width="110" />
           <el-table-column label="等级" width="90">
             <template #default="{ row }">
-              <el-tag size="small" :type="levelType(row.level)" effect="dark">{{ row.level }}</el-tag>
+              <el-tag size="small" :type="levelType(row.level)" effect="dark">{{ dict.getLabel('warning_level', row.level) }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column prop="notifyChannels" label="通知渠道" min-width="140" show-overflow-tooltip />
@@ -154,9 +151,7 @@
           </el-form-item>
           <el-form-item label="预警等级">
             <el-select v-model="ruleForm.level" style="width: 100%">
-              <el-option label="HIGH 高" value="HIGH" />
-              <el-option label="CRITICAL 严重" value="CRITICAL" />
-              <el-option label="WARNING 一般" value="WARNING" />
+              <el-option v-for="d in dict.getOptions('warning_level')" :key="d.dictValue" :label="`${d.dictValue} ${d.dictLabel}`" :value="d.dictValue" />
             </el-select>
           </el-form-item>
           <el-form-item label="通知渠道">
@@ -180,9 +175,12 @@ import {
   pageWarnings, getWarningLogs, handleWarning,
   pageWarningRules, createWarningRule, updateWarningRule, deleteWarningRule
 } from '@/api/base'
+import { useDictStore } from '@/stores/dict'
 
 const route = useRoute()
 const categoryCode = route.meta.categoryCode
+const dict = useDictStore()
+dict.load(['warning_status', 'warning_level'])
 
 const tab = ref('list')
 const loading = ref(false)
@@ -208,7 +206,6 @@ const ruleForm = reactive({ id: null, deviceId: undefined, minTemp: undefined, m
 
 const fmtTime = (t) => (t ? String(t).replace('T', ' ').slice(0, 19) : '—')
 const levelType = (l) => ({ CRITICAL: 'danger', HIGH: 'warning', WARNING: 'primary' }[l] || 'info')
-const warnStatusText = (s) => ({ 0: '待处置', 1: '已升级', 2: '已关闭', 3: '误报' }[s] || s)
 const warnStatusType = (s) => ({ 0: 'danger', 1: 'warning', 2: 'success', 3: 'info' }[s] || 'info')
 const actionText = (a) => ({ CLOSE: '关闭', MARK_FALSE: '误报', ESCALATE: '升级', RECOVER: '自动恢复' }[a] || a)
 

@@ -41,6 +41,12 @@ public class WarningRecord extends BaseEntity {
     /** 0待处置 / 1处置中 / 2已关闭 / 3误报 */
     private Integer status;
 
+    /** 是否已发送超温邮件提醒：0否 / 1是 */
+    private Integer emailSent;
+
+    /** 邮件发送时间 */
+    private LocalDateTime emailSentTime;
+
     private Long handleBy;
 
     private String handleName;

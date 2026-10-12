@@ -281,6 +281,8 @@ CREATE TABLE IF NOT EXISTS t_warning_record (
     duration_sec INT           DEFAULT 0,
     level        VARCHAR(10)   DEFAULT 'HIGH',
     status       TINYINT       DEFAULT 0 COMMENT '0待处置/1处置中/2已关闭/3误报',
+    email_sent   TINYINT       DEFAULT 0 COMMENT '是否已发送超温邮件提醒(0否/1是)',
+    email_sent_time DATETIME    DEFAULT NULL COMMENT '邮件发送时间',
     handle_by    BIGINT        DEFAULT NULL,
     handle_name  VARCHAR(50)   DEFAULT NULL,
     handle_time  DATETIME      DEFAULT NULL,
