@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html style="margin:0;padding:0;">
+<head><meta charset="utf-8"><title>系统流程图 · 多品类冷链运输系统</title></head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<div style="width:1280px;box-sizing:border-box;font-family:Microsoft YaHei,sans-serif;padding:16px;">
+  <div style="text-align:center;padding:0 0 12px 0;">
+    <div style="font-size:22px;font-weight:bold;color:#001C54;">系统核心流程图</div>
+    <div style="font-size:13px;color:#475569;margin-top:4px;">多品类冷链运输系统 · 登录认证 / 温度采集与预警 / 运单生命周期 / 扫码溯源</div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:16px;">
+
+    <!-- 卡片1 登录认证流程 -->
+    <div style="width:610px;background:#F8FAFC;border:1px solid #D4E5F7;border-radius:12px;box-sizing:border-box;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="610" height="660" viewBox="0 0 610 660">
+        <defs>
+          <marker id="f1" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#0070BA"/></marker>
+        </defs>
+        <text x="305" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#001C54">流程一 · 登录认证流程</text>
+        <text x="305" y="44" text-anchor="middle" font-size="11" fill="#475569">JWT 双令牌（accessToken + refreshToken）· 路由守卫拦截 401</text>
+        <rect x="40" y="60" width="190" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="135" y="86" text-anchor="middle" font-size="12" fill="#001C54">用户输入账号密码</text>
+        <line x1="135" y1="102" x2="135" y2="122" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <rect x="40" y="122" width="190" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="135" y="148" text-anchor="middle" font-size="12" fill="#001C54">前端提交 /api/auth/login</text>
+        <line x1="135" y1="164" x2="135" y2="184" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <rect x="40" y="184" width="190" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="135" y="210" text-anchor="middle" font-size="12" fill="#001C54">后端校验凭据</text>
+        <line x1="230" y1="205" x2="252" y2="205" stroke="#0070BA" stroke-width="1.5"/>
+        <line x1="252" y1="205" x2="252" y2="234" stroke="#0070BA" stroke-width="1.5"/>
+        <line x1="252" y1="234" x2="218" y2="234" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <polygon points="300,206 382,234 300,262 218,234" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="300" y="232" text-anchor="middle" font-size="12" fill="#001C54">校验通过？</text>
+        <text x="300" y="250" text-anchor="middle" font-size="10" fill="#475569">(BCrypt 比对)</text>
+        <line x1="218" y1="234" x2="20" y2="234" stroke="#0070BA" stroke-width="1.5"/>
+        <line x1="20" y1="234" x2="20" y2="81" stroke="#0070BA" stroke-width="1.5"/>
+        <line x1="20" y1="81" x2="40" y2="81" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <text x="108" y="252" text-anchor="middle" font-size="10" fill="#B42318">失败·提示重试</text>
+        <line x1="300" y1="262" x2="300" y2="294" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <rect x="215" y="294" width="170" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="300" y="320" text-anchor="middle" font-size="12" fill="#001C54">签发 accessToken + refreshToken</text>
+        <line x1="300" y1="336" x2="300" y2="356" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <rect x="215" y="356" width="170" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="300" y="382" text-anchor="middle" font-size="12" fill="#001C54">前端存储令牌·进入工作台</text>
+        <line x1="300" y1="398" x2="300" y2="418" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <rect x="215" y="418" width="170" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="300" y="444" text-anchor="middle" font-size="12" fill="#001C54">访问受保护接口·携带令牌</text>
+        <line x1="300" y1="460" x2="300" y2="478" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <polygon points="300,478 382,506 300,534 218,506" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="300" y="510" text-anchor="middle" font-size="12" fill="#001C54">令牌有效？</text>
+        <line x1="382" y1="506" x2="452" y2="506" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <rect x="452" y="486" width="128" height="40" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="516" y="511" text-anchor="middle" font-size="12" fill="#001C54">正常响应放行</text>
+        <line x1="300" y1="534" x2="300" y2="554" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <polygon points="300,554 382,582 300,610 218,582" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="300" y="586" text-anchor="middle" font-size="12" fill="#001C54">可刷新令牌？</text>
+        <line x1="382" y1="582" x2="452" y2="582" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <rect x="452" y="562" width="128" height="40" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="516" y="587" text-anchor="middle" font-size="12" fill="#001C54">刷新令牌续期</text>
+        <line x1="452" y1="582" x2="428" y2="582" stroke="#0070BA" stroke-width="1.5"/>
+        <line x1="428" y1="582" x2="428" y2="506" stroke="#0070BA" stroke-width="1.5"/>
+        <line x1="428" y1="506" x2="382" y2="506" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <text x="528" y="576" text-anchor="middle" font-size="10" fill="#0070BA">续期成功</text>
+        <line x1="300" y1="610" x2="300" y2="630" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <rect x="215" y="630" width="170" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="300" y="656" text-anchor="middle" font-size="12" fill="#001C54">401 · 路由守卫跳转登录页</text>
+        <line x1="215" y1="651" x2="20" y2="651" stroke="#0070BA" stroke-width="1.5"/>
+        <line x1="20" y1="651" x2="20" y2="81" stroke="#0070BA" stroke-width="1.5"/>
+        <line x1="20" y1="81" x2="40" y2="81" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f1)"/>
+        <text x="112" y="630" text-anchor="middle" font-size="10" fill="#B42318">会话失效</text>
+      </svg>
+    </div>
+
+    <!-- 卡片2 温度采集与预警流程 -->
+    <div style="width:610px;background:#F8FAFC;border:1px solid #D4E5F7;border-radius:12px;box-sizing:border-box;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="610" height="660" viewBox="0 0 610 660">
+        <defs>
+          <marker id="f2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#0070BA"/></marker>
+        </defs>
+        <text x="305" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#001C54">流程二 · 温度采集与预警流程</text>
+        <text x="305" y="44" text-anchor="middle" font-size="11" fill="#475569">@Scheduled 定时采集 · Redis 缓存 · 分级预警 · 处置闭环</text>
+        <rect x="30" y="70" width="240" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="150" y="96" text-anchor="middle" font-size="12" fill="#001C54">定时任务·每 15 秒采集温度</text>
+        <line x1="150" y1="112" x2="150" y2="132" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f2)"/>
+        <rect x="30" y="132" width="240" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="150" y="158" text-anchor="middle" font-size="12" fill="#001C54">写入温度记录表 t_temp_record</text>
+        <line x1="150" y1="174" x2="150" y2="194" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f2)"/>
+        <rect x="30" y="194" width="240" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="150" y="220" text-anchor="middle" font-size="12" fill="#001C54">更新 Redis 温控缓存</text>
+        <line x1="270" y1="215" x2="348" y2="146" stroke="#0070BA" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#f2)"/>
+        <text x="298" y="196" text-anchor="middle" font-size="10" fill="#94A3B8">作为比对输入</text>
+        <rect x="340" y="70" width="240" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="460" y="96" text-anchor="middle" font-size="12" fill="#001C54">预警引擎·每 20 秒比对</text>
+        <text x="460" y="112" text-anchor="middle" font-size="10" fill="#94A3B8">规则：品类默认 / 设备级</text>
+        <line x1="460" y1="112" x2="460" y2="132" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f2)"/>
+        <polygon points="460,132 540,158 460,184 380,158" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="460" y="162" text-anchor="middle" font-size="11" fill="#001C54">命中阈值且</text>
+        <text x="460" y="178" text-anchor="middle" font-size="11" fill="#001C54">持续超时？</text>
+        <line x1="540" y1="158" x2="590" y2="158" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f2)"/>
+        <text x="565" y="150" text-anchor="middle" font-size="10" fill="#94A3B8">否·继续监控</text>
+        <line x1="460" y1="184" x2="460" y2="212" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f2)"/>
+        <rect x="330" y="212" width="260" height="44" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="460" y="230" text-anchor="middle" font-size="12" fill="#001C54">生成预警记录（分级）</text>
+        <text x="460" y="248" text-anchor="middle" font-size="10" fill="#94A3B8">MINOR / MAJOR / CRITICAL</text>
+        <line x1="460" y1="256" x2="460" y2="278" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f2)"/>
+        <rect x="330" y="278" width="260" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="460" y="304" text-anchor="middle" font-size="12" fill="#001C54">超温持续 5 分钟触发邮件提醒</text>
+        <line x1="460" y1="320" x2="460" y2="340" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f2)"/>
+        <rect x="330" y="340" width="260" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="460" y="366" text-anchor="middle" font-size="12" fill="#001C54">处置人登记处置措施</text>
+        <line x1="460" y1="382" x2="460" y2="402" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f2)"/>
+        <rect x="330" y="402" width="260" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="460" y="428" text-anchor="middle" font-size="12" fill="#001C54">写入处置日志·状态→已处置</text>
+        <line x1="330" y1="423" x2="310" y2="423" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f2)"/>
+        <text x="300" y="426" text-anchor="middle" font-size="10" fill="#94A3B8">状态流转</text>
+        <rect x="30" y="460" width="550" height="40" rx="8" fill="#D4E5F7" stroke="#0070BA" stroke-width="1"/>
+        <text x="305" y="485" text-anchor="middle" font-size="12" fill="#001C54">超温状态自动联动：预警列表高亮 / 邮件 / 处置记录全程留痕</text>
+        <text x="305" y="620" text-anchor="middle" font-size="11" fill="#94A3B8">规则来源：品类默认规则（按温区阈值）或设备级自定义规则</text>
+      </svg>
+    </div>
+
+    <!-- 卡片3 运单全生命周期流程 -->
+    <div style="width:610px;background:#F8FAFC;border:1px solid #D4E5F7;border-radius:12px;box-sizing:border-box;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="610" height="560" viewBox="0 0 610 560">
+        <defs>
+          <marker id="f3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#0070BA"/></marker>
+        </defs>
+        <text x="305" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#001C54">流程三 · 运单全生命周期流程</text>
+        <text x="305" y="44" text-anchor="middle" font-size="11" fill="#475569">调度 → 发运 → 运输 → 签收 · 温控异常自动置异常并联动预警</text>
+        <rect x="30" y="60" width="550" height="36" rx="8" fill="#FFFFFF" stroke="#D4E5F7" stroke-width="1"/>
+        <text x="305" y="83" text-anchor="middle" font-size="12" fill="#475569">权限边界：司机角色仅能查看本人运单（RBAC 数据级过滤）</text>
+        <rect x="30" y="150" width="122" height="46" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="91" y="168" text-anchor="middle" font-size="12" fill="#001C54">创建运单</text>
+        <text x="91" y="186" text-anchor="middle" font-size="10" fill="#94A3B8">状态·待调度</text>
+        <line x1="152" y1="173" x2="178" y2="173" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f3)"/>
+        <text x="165" y="165" text-anchor="middle" font-size="10" fill="#0070BA">调度</text>
+        <rect x="180" y="150" width="122" height="46" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="241" y="168" text-anchor="middle" font-size="12" fill="#001C54">分配司机车辆</text>
+        <text x="241" y="186" text-anchor="middle" font-size="10" fill="#94A3B8">状态·待发运</text>
+        <line x1="302" y1="173" x2="328" y2="173" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f3)"/>
+        <text x="315" y="165" text-anchor="middle" font-size="10" fill="#0070BA">派单</text>
+        <rect x="330" y="150" width="122" height="46" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="391" y="168" text-anchor="middle" font-size="12" fill="#001C54">确认发运</text>
+        <text x="391" y="186" text-anchor="middle" font-size="10" fill="#94A3B8">状态·运输中</text>
+        <line x1="452" y1="173" x2="478" y2="173" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f3)"/>
+        <text x="465" y="165" text-anchor="middle" font-size="10" fill="#0070BA">发运</text>
+        <rect x="480" y="150" width="122" height="46" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="541" y="168" text-anchor="middle" font-size="12" fill="#001C54">到达确认</text>
+        <text x="541" y="186" text-anchor="middle" font-size="10" fill="#94A3B8">状态·已完成</text>
+        <text x="305" y="226" text-anchor="middle" font-size="11" fill="#94A3B8">运输中司机持续上报轨迹点（t_gps_point），温度实时随运单联动</text>
+        <line x1="391" y1="196" x2="391" y2="250" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f3)"/>
+        <text x="405" y="230" text-anchor="middle" font-size="10" fill="#B42318">温度持续超标</text>
+        <rect x="300" y="250" width="182" height="42" rx="8" fill="#FFFFFF" stroke="#B42318" stroke-width="1.5"/>
+        <text x="391" y="276" text-anchor="middle" font-size="12" fill="#B42318">状态置为异常</text>
+        <line x1="391" y1="292" x2="391" y2="312" stroke="#B42318" stroke-width="1.5" marker-end="url(#f3)"/>
+        <rect x="300" y="312" width="182" height="42" rx="8" fill="#FFFFFF" stroke="#B42318" stroke-width="1.5"/>
+        <text x="391" y="338" text-anchor="middle" font-size="12" fill="#B42318">联动预警记录</text>
+        <text x="391" y="374" text-anchor="middle" font-size="10" fill="#94A3B8">预警记录标记运单号，处置人跟进后解除异常</text>
+      </svg>
+    </div>
+
+    <!-- 卡片4 扫码溯源流程 -->
+    <div style="width:610px;background:#F8FAFC;border:1px solid #D4E5F7;border-radius:12px;box-sizing:border-box;">
+      <svg xmlns="http://www.w3.org/2000/svg" width="610" height="560" viewBox="0 0 610 560">
+        <defs>
+          <marker id="f4" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L8,4.5 L0,9 Z" fill="#0070BA"/></marker>
+        </defs>
+        <text x="305" y="24" text-anchor="middle" font-size="15" font-weight="bold" fill="#001C54">流程四 · 扫码溯源流程</text>
+        <text x="305" y="44" text-anchor="middle" font-size="11" fill="#475569">消费者免登录查询 · 链路完整性校验 · 扫码留痕</text>
+        <rect x="40" y="70" width="250" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="165" y="96" text-anchor="middle" font-size="12" fill="#001C54">消费者扫描包装溯源码</text>
+        <line x1="165" y1="112" x2="165" y2="132" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f4)"/>
+        <rect x="40" y="132" width="250" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="165" y="158" text-anchor="middle" font-size="12" fill="#001C54">进入免登录查询页</text>
+        <line x1="165" y1="174" x2="165" y2="194" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f4)"/>
+        <rect x="40" y="194" width="260" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="170" y="220" text-anchor="middle" font-size="12" fill="#001C54">按批次号组装全链路</text>
+        <text x="170" y="236" text-anchor="middle" font-size="10" fill="#94A3B8">产地 → 物流节点 → 终端</text>
+        <line x1="170" y1="236" x2="170" y2="256" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f4)"/>
+        <polygon points="170,256 252,282 170,308 88,282" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="170" y="286" text-anchor="middle" font-size="11" fill="#001C54">链路完整？</text>
+        <line x1="170" y1="308" x2="170" y2="336" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f4)"/>
+        <rect x="55" y="336" width="230" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="170" y="362" text-anchor="middle" font-size="12" fill="#001C54">展示全链路追溯信息</text>
+        <line x1="170" y1="378" x2="170" y2="398" stroke="#0070BA" stroke-width="1.5" marker-end="url(#f4)"/>
+        <rect x="55" y="398" width="230" height="42" rx="8" fill="#FFFFFF" stroke="#0070BA" stroke-width="1.5"/>
+        <text x="170" y="424" text-anchor="middle" font-size="12" fill="#001C54">写入扫码记录·留痕</text>
+        <line x1="252" y1="282" x2="330" y2="282" stroke="#B42318" stroke-width="1.5" marker-end="url(#f4)"/>
+        <rect x="330" y="262" width="240" height="40" rx="8" fill="#FFFFFF" stroke="#B42318" stroke-width="1.5"/>
+        <text x="450" y="287" text-anchor="middle" font-size="12" fill="#B42318">断链自动提示异常</text>
+        <text x="305" y="490" text-anchor="middle" font-size="11" fill="#94A3B8">溯源链路：产地 → 物流节点 → 零售终端，节点状态与温控记录全程可查</text>
+      </svg>
+    </div>
+  </div>
+</div>
+</body>
+</html>
